@@ -4,50 +4,66 @@
 
 # Local Code Studio
 
-Local Code Studio 是一款面向 macOS、Windows 和 Linux 的 AI 编程桌面应用。你可以打开本地项目，让模型解释代码、定位问题并提出修改，再逐项查看差异，决定哪些改动写入文件。
+**English** | [简体中文](README_CN.md) | [日本語](README_JA.md)
 
-[使用与构建指南](docs/guide.md) · [代码定位与修改策略](docs/coding-assistant-accuracy.md) · [MIT 许可证](LICENSE)
+Local Code Studio is an AI coding desktop app for macOS, Windows, and Linux. Its **AUTOSAR workspace** connects components, ports, interfaces, and data types across ARXML files. Use the architecture view to trace signals, edit configuration, and check references.
 
-## 主要功能
+## AUTOSAR configuration and cross-file references
 
-- **模型接入** — 用 Ollama 或 LM Studio 运行本地模型，也可以连接 DeepSeek、OpenAI 或 Gemini。
-- **代码编辑** — 在编辑器中跳转到定义、手动编辑文件，或预览并应用助手生成的修改。
-- **项目检索** — 用内置中文向量模型建立本地知识库，按语义查找相关代码和文档。
-- **工具集成** — 在终端中运行项目、查看编译错误，通过 MCP 连接外部工具。
-- **多语言界面** — 支持简体中文、繁體中文、English 和日本語。
+**Which components would a change to the vehicle speed interface affect?** Open [AUTOSAR Vehicle Demo](AUTOSAR-Vehicle-Demo/), enable **AUTOSAR** in the project settings, and open **AUTOSAR Architecture** with all files selected. The seven ARXML files in the demo form a mixed Classic Platform (CP) and Adaptive Platform (AP) project.
 
-## 从源码启动
+Start at the sensor’s `SpeedOut` port. Two assembly connectors carry the speed signal to the controller and the dashboard.
 
-安装 [Node.js](https://nodejs.org/) 22 或更高版本。下载或克隆本仓库后，在项目根目录运行以下命令。
+```text
+VehicleSensor_SWC.SpeedOut
+  ├── SpeedToController ──► VehicleController_SWC.SpeedIn
+  └── SpeedToDashboard  ──► Dashboard_SWC.SpeedDisplayIn
+```
+
+All [three ports](AUTOSAR-Vehicle-Demo/arxml/20_CP_Components.arxml) on these [two connectors](AUTOSAR-Vehicle-Demo/arxml/30_CP_Composition.arxml) reference [`VehicleSpeed_I`](AUTOSAR-Vehicle-Demo/arxml/10_CP_Interfaces.arxml). Its `VehicleSpeed` data element uses [`VehicleSpeed_T`](AUTOSAR-Vehicle-Demo/arxml/00_DataTypes.arxml). Follow these references to review the sender and both receivers before changing the data type.
+
+| Task | How to do it |
+| --- | --- |
+| Edit existing configuration | Select an SWC, port, or interface in the graph. In **Element Configuration**, edit its name or properties, or pick a reference target from the project. Choose **Save Settings** to update the source ARXML. |
+| Create configuration | Use the data dictionary to define components, P/R/PR ports, interfaces, and data types. New entries go into `LocalCodeStudio.autosar.arxml`. |
+| Explore an AP service | Compare the [service interfaces](AUTOSAR-Vehicle-Demo/arxml/40_AP_Services.arxml), [application ports](AUTOSAR-Vehicle-Demo/arxml/50_AP_Applications.arxml), and [SOME/IP deployment](AUTOSAR-Vehicle-Demo/arxml/60_AP_Deployment.arxml). Inspect the events, fields, and methods of `VehicleState_Service`. |
+| Diagnose reference errors | Run **Project Checks** to locate unresolved references, duplicate definitions, incompatible targets, and malformed XML by file and line. |
+
+Built-in checks run independently. Optional Vector or EB validation requires an installed, licensed vendor tool. Configure the executable and project paths, then start vendor validation manually.
+
+## AI coding and development tools
+
+- **Models and search** — Connect a local or cloud model. Build a local knowledge base with the bundled Chinese embedding model to search code and documentation by meaning.
+- **Editing** — Jump to definitions, edit files directly, and review suggested changes before applying them.
+- **Tools** — Run projects in the terminal, inspect compiler errors, and connect external tools through MCP.
+- **Interface languages** — Simplified Chinese, Traditional Chinese, English, and Japanese.
+
+## Run from source
+
+Install [Node.js](https://nodejs.org/) 22 or later. Clone the repository and run these commands from its root directory.
 
 ```bash
 npm ci
 npm start
 ```
 
-首次启动前会自动构建编辑器。打开应用后，在「连接设置」中选择模型服务。
+The editor builds automatically on startup. To use the AI assistant, choose a provider in the connection settings.
 
-| 使用方式 | 准备工作 |
-| --- | --- |
-| 本地模型 | 安装 [Ollama](https://ollama.com/) 或 [LM Studio](https://lmstudio.ai/)，下载模型并启动本地服务 |
-| 云端模型 | 选择 DeepSeek、OpenAI 或 Gemini，输入对应平台的 API Key |
+- **Local models** — Install [Ollama](https://ollama.com/) or [LM Studio](https://lmstudio.ai/), download a model, and start the local service.
+- **Cloud models** — Select DeepSeek, OpenAI, or Gemini and enter your API key. Check that you can share the selected code and context with the provider. Keep keys, tokens, and private configuration out of the repository.
 
-## 第一次使用
+Open a local project, select a source file, add it to the context, and try asking the assistant:
 
-点击「打开本地项目」，选中一个源文件并点击「加入上下文」。可以先试试这个问题。
+> Where is the entry point in this file? Walk me through the data it reads in call order. Leave the code unchanged.
 
-> 这个文件的入口函数在哪里？请按调用顺序解释它读取了哪些数据，先不要修改代码。
+## Tests and documentation
 
-需要改动时，描述预期行为，在差异预览中核对修改后再应用。
+Run `npm test` for the full suite or `node --test test/autosar.test.cjs test/autosar-validation.test.cjs` for AUTOSAR parsing, editing, and validation.
 
-使用云端模型时，请先确认所选代码和上下文可以发送给服务提供商。不要把 API Key、令牌或私有配置提交到仓库。
+[Usage and build guide](docs/guide.md) · [Code navigation and edits](docs/coding-assistant-accuracy.md) · [Account API](docs/account-api.md) (in Chinese)
 
-## 开发与测试
-
-运行 `npm test` 执行自动化测试。桌面验收、各平台依赖和安装包构建步骤见[详细指南](docs/guide.md#测试与打包)。如需接入自己的账户服务，请参阅[账号接口说明](docs/account-api.md)。
-
-## 许可证
+## License
 
 Copyright (c) 2026 RI-YOU
 
-本项目的原创代码采用 [MIT License](LICENSE)。复制或分发本软件或其实质性部分时，请保留版权声明和许可声明。第三方依赖、模型及其他第三方资源适用各自的许可证。
+Original project code is available under the [MIT License](LICENSE). Include the copyright and permission notices in all copies or substantial portions of the software. Third-party dependencies, models, and other resources retain their respective licenses.
