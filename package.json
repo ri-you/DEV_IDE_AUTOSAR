@@ -1,0 +1,233 @@
+{
+  "name": "local-code-studio",
+  "version": "0.15.0",
+  "license": "MIT",
+  "description": "Local and cloud AI coding desktop client",
+  "author": "Local Code Studio",
+  "private": true,
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "build:mac-ax": "node scripts/build-mac-ax.cjs",
+    "prepack": "npm run build:editor && node scripts/build-mac-ax.cjs && node scripts/fetch-java-language-server.cjs && npm run prepare:kotlin",
+    "pack": "electron-builder --dir",
+    "predist:mac": "npm run build:editor && node scripts/build-mac-ax.cjs && node scripts/fetch-java-language-server.cjs && npm run prepare:kotlin",
+    "dist:mac": "electron-builder --mac --arm64",
+    "dist:win": "electron-builder --win --x64",
+    "dist:linux": "electron-builder --linux --x64",
+    "prepare:release": "node scripts/prepare-release-runtime.cjs",
+    "prepare:platform": "node scripts/prepare-platform.cjs",
+    "test:model": "node scripts/model-acceptance.cjs",
+    "test:coding-model": "node scripts/coding-acceptance.cjs",
+    "verify:release": "node scripts/verify-release.cjs",
+    "test:platform": "node scripts/platform-smoke.cjs",
+    "prepare:java": "node scripts/fetch-java-language-server.cjs",
+    "predist:win": "npm run build:editor && node scripts/fetch-java-language-server.cjs && npm run prepare:kotlin",
+    "predist:linux": "npm run build:editor && node scripts/fetch-java-language-server.cjs && npm run prepare:kotlin",
+    "build:editor": "node scripts/build-editor.cjs",
+    "prestart": "npm run build:editor",
+    "prepare:kotlin": "node scripts/fetch-kotlin-language-server.cjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "3.0.2",
+    "@lancedb/lancedb": "^0.39.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "apache-arrow": "^18.1.0",
+    "diff": "^8.0.2",
+    "ignore": "^7.0.5",
+    "npm": "^11.19.1",
+    "onnxruntime-node": "1.19.2",
+    "pdfjs-dist": "6.5.438",
+    "playwright-core": "^1.63.0",
+    "pyright": "1.1.414",
+    "sax": "1.6.1",
+    "tree-sitter-wasm": "2.0.4",
+    "typescript": "6.0.3",
+    "typescript-language-server": "5.3.0",
+    "web-tree-sitter": "0.26.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@codingame/monaco-vscode-api": "41.0.0",
+    "@codingame/monaco-vscode-bat-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-configuration-service-override": "41.0.0",
+    "@codingame/monaco-vscode-cpp-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-csharp-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-css-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-docker-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-extensions-service-override": "41.0.0",
+    "@codingame/monaco-vscode-go-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-groovy-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-html-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-ini-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-java-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-javascript-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-json-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-languages-service-override": "41.0.0",
+    "@codingame/monaco-vscode-lua-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-make-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-markdown-basics-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-php-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-powershell-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-python-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-r-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-ruby-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-rust-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-shellscript-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-snippets-service-override": "41.0.0",
+    "@codingame/monaco-vscode-sql-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-swift-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-textmate-service-override": "41.0.0",
+    "@codingame/monaco-vscode-theme-defaults-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-theme-service-override": "41.0.0",
+    "@codingame/monaco-vscode-typescript-basics-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-xml-default-extension": "41.0.0",
+    "@codingame/monaco-vscode-yaml-default-extension": "41.0.0",
+    "electron": "^44.3.0",
+    "electron-builder": "^26.15.3",
+    "esbuild": "0.25.12",
+    "fflate": "0.8.2",
+    "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@41.0.0",
+    "vscode": "npm:@codingame/monaco-vscode-extension-api@41.0.0"
+  },
+  "build": {
+    "appId": "studio.localcode.desktop",
+    "productName": "Local Code Studio",
+    "artifactName": "Local-Code-Studio-${version}-${os}-${arch}.${ext}",
+    "npmRebuild": false,
+    "afterPack": "scripts/after-pack.cjs",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!node_modules/sharp/**",
+      "!node_modules/@img/**"
+    ],
+    "asarUnpack": [
+      "**/node_modules/onnxruntime-node/bin/**",
+      "src/native/linux/**",
+      "**/node_modules/pyright/**",
+      "**/node_modules/typescript/**",
+      "**/node_modules/typescript-language-server/**",
+      "**/node_modules/fsevents/**",
+      "**/node_modules/web-tree-sitter/**",
+      "**/node_modules/tree-sitter-wasm/**"
+    ],
+    "mac": {
+      "identity": "-",
+      "files": [
+        "src/**/*",
+        "package.json",
+        "!node_modules/@lancedb/lancedb-linux-*/**",
+        "!node_modules/@lancedb/lancedb-win32-*/**",
+        "!node_modules/onnxruntime-node/bin/napi-v3/linux/**",
+        "!node_modules/onnxruntime-node/bin/napi-v3/win32/**",
+        "!node_modules/onnxruntime-node/bin/napi-v3/darwin/x64/**"
+      ],
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "build/icon.icns",
+      "extraResources": [
+        {
+          "from": "build/runtime/darwin-arm64",
+          "to": "runtime"
+        },
+        {
+          "from": "build/models",
+          "to": "models"
+        },
+        {
+          "from": "build/java-language-server/1.50.0",
+          "to": "java-language-server"
+        },
+        {
+          "from": "build/kotlin-language-server/1.3.13",
+          "to": "kotlin-language-server"
+        }
+      ],
+      "hardenedRuntime": false
+    },
+    "win": {
+      "signExecutable": false,
+      "files": [
+        "src/**/*",
+        "package.json",
+        "!node_modules/@lancedb/lancedb-darwin-*/**",
+        "!node_modules/@lancedb/lancedb-linux-*/**",
+        "!node_modules/onnxruntime-node/bin/napi-v3/darwin/**",
+        "!node_modules/onnxruntime-node/bin/napi-v3/linux/**",
+        "!node_modules/onnxruntime-node/bin/napi-v3/win32/arm64/**"
+      ],
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "extraResources": [
+        {
+          "from": "build/runtime/win32-x64",
+          "to": "runtime"
+        },
+        {
+          "from": "src/native/windows",
+          "to": "runtime/native-windows"
+        },
+        {
+          "from": "build/models",
+          "to": "models"
+        },
+        {
+          "from": "build/java-language-server/1.50.0",
+          "to": "java-language-server"
+        },
+        {
+          "from": "build/kotlin-language-server/1.3.13",
+          "to": "kotlin-language-server"
+        }
+      ]
+    },
+    "linux": {
+      "files": [
+        "src/**/*",
+        "package.json",
+        "!node_modules/@lancedb/lancedb-darwin-*/**",
+        "!node_modules/@lancedb/lancedb-win32-*/**",
+        "!node_modules/onnxruntime-node/bin/napi-v3/darwin/**",
+        "!node_modules/onnxruntime-node/bin/napi-v3/win32/**",
+        "!node_modules/onnxruntime-node/bin/napi-v3/linux/arm64/**"
+      ],
+      "target": [
+        "AppImage"
+      ],
+      "category": "Development",
+      "icon": "src/ui/assets/logo.png",
+      "extraResources": [
+        {
+          "from": "build/runtime/linux-x64",
+          "to": "runtime"
+        },
+        {
+          "from": "build/models",
+          "to": "models"
+        },
+        {
+          "from": "build/java-language-server/1.50.0",
+          "to": "java-language-server"
+        },
+        {
+          "from": "build/kotlin-language-server/1.3.13",
+          "to": "kotlin-language-server"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

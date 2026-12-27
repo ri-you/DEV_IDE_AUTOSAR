@@ -1,0 +1,9 @@
+node_modules/
+/release/
+/artifacts/
+/build/
+/tmp/
+/output/
+coverage/
+/src/ui/editor-dist/
+.DS_Store

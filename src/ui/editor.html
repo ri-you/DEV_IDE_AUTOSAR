@@ -1,0 +1,26 @@
+<!--
+  Local Code Studio
+
+  Copyright (c) 2026 RI-YOU
+  SPDX-License-Identifier: MIT
+-->
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src data:; font-src 'self' data:; img-src data: blob:; worker-src 'self'; base-uri 'none'">
+<link rel="stylesheet" href="editor-dist/editor.css">
+<style>
+  html,body,#surface{width:100%;height:100%;overflow:hidden;margin:0;background:#111315}
+  .studio-breakpoint{background:radial-gradient(circle,#ef6b73 5px,transparent 5.5px) center no-repeat}
+  .studio-match{background:#80632d88}
+  .studio-current{background:#b77c27}
+  dialog{font:13px system-ui;color:#d9dcde;background:#191c20;border:1px solid #394049;border-radius:10px;width:min(380px,80%);padding:18px}
+  dialog::backdrop{background:#0006}
+  dialog button{float:right;background:#2a3036;color:inherit;border:0;border-radius:4px;cursor:pointer}
+  dialog small,dialog output{display:block;margin:12px 0;color:#b0dfb7}
+  dialog p{overflow-wrap:anywhere}
+</style>
+<div id="surface"></div>
+<dialog><form method="dialog"><button>×</button></form><strong></strong><small></small>
+  <input type="file" accept=".vsix"><section></section><output></output>
+</dialog>
+<script type="module" src="editor-dist/editor.js"></script>

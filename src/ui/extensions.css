@@ -1,0 +1,39 @@
+/**
+ * Local Code Studio
+ *
+ * Copyright (c) 2026 RI-YOU
+ * SPDX-License-Identifier: MIT
+ */
+
+#extensions-toggle{vertical-align:middle;line-height:0;padding:3px 5px}
+#extensions-toggle:hover,#extensions-toggle[aria-expanded=true]{color:var(--accent);background:#314139}
+#project-sidebar.extensions-open > :not(.section-title):not(#extensions-panel),
+#project-sidebar.extensions-open :is(#refresh,#collapse-tree){display:none!important}
+#extensions-panel:not([hidden]){display:flex;flex:1;min-height:0;flex-direction:column;gap:9px}
+.ext-tabs,.ext-tools,.ext-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#extensions-panel button{font-size:11px;padding:4px 7px;line-height:1.3;border-radius:4px}
+.ext-tabs{border-bottom:1px solid var(--line)}
+#extensions-panel .ext-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#98a2ab;padding:5px 4px 8px}
+#extensions-panel .ext-tabs button[aria-pressed=true]{color:#e3eee7;border-color:var(--accent)}
+#ext-query{min-width:0;width:100%;margin:0}
+#ext-query:focus{border-color:#82b58b;outline:none}
+.ext-tools{justify-content:space-between}
+#ext-status,#extensions-panel small,.ext-meta{color:#9aa5ac;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+#ext-status:empty{display:none}
+#ext-status.error{color:#ffac9f}
+#ext-results{flex:1;min-height:0;overflow:auto;margin:0 -9px}
+.ext-entry{padding:11px 9px;border-top:1px solid #292e32}
+.ext-entry:hover{background:#202529}
+.ext-head{display:flex;align-items:center;gap:8px}
+.ext-logo{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:6px;background:#2b453a;color:#bce5c1;font:600 13px monospace}
+.ext-entry:nth-child(3n+2) .ext-logo{background:#29394e;color:#bad6fa}
+.ext-entry:nth-child(3n) .ext-logo{background:#45374b;color:#e1c6ef}
+.ext-head>div{min-width:0}
+.ext-head strong,.ext-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ext-head strong{font-size:12px;color:#e2e8ea}
+.ext-entry p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin:6px 0;color:#abb3ba;font-size:11px;line-height:1.5}
+.ext-actions{margin-top:7px;justify-content:flex-end}
+.ext-actions small{margin-right:auto}
+#extensions-panel small:last-child{padding-bottom:10px}
+#extensions-panel .ext-actions small{padding:0}
+#ext-results>.more{display:block;margin:10px auto}

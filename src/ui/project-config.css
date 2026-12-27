@@ -1,0 +1,24 @@
+/**
+ * Local Code Studio
+ *
+ * Copyright (c) 2026 RI-YOU
+ * SPDX-License-Identifier: MIT
+ */
+
+.project-config-dialog{width:min(820px,90vw);height:min(560px,82vh);padding:0;background:#171c1d;color:var(--text);border:1px solid #42534a;border-radius:12px}.project-config-dialog::backdrop{background:#050707cc}.project-config-dialog[open]{display:flex;flex-direction:column}.project-config-heading{padding:19px 22px;border-bottom:1px solid #35463d}.project-config-heading h2{margin:0 0 5px;font-size:18px}.project-config-heading p{margin:0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.project-config-body{display:grid;grid-template-columns:230px minmax(0,1fr);flex:1;min-height:0}.project-type-list{padding:14px;border-right:1px solid #35403a;overflow:auto}.project-type-choice{display:block;width:100%;margin:0 0 8px;padding:12px;text-align:left;background:#202627;border:1px solid #303b36}.project-type-choice strong,.project-type-choice small{display:block}.project-type-choice small{margin-top:5px;color:#819087;font-size:10px;line-height:1.45}.project-type-choice.active{border-color:#79aa85;background:#26342b;color:#d5ead9}.project-config-panel{padding:24px;overflow:auto}.project-config-panel h3{margin:0 0 7px}.project-config-panel>p{margin:0 0 22px;color:#94a39a;font-size:11px;line-height:1.7}.project-config-fields{display:grid;gap:14px}.project-config-fields label{display:flex;flex-direction:column;gap:7px;color:#aab8af;font-size:11px}.project-config-fields select,.project-config-fields input{width:100%;height:38px}.project-config-note{padding:12px;border-left:2px solid #668574;background:#1d2521;color:#9fb4a7;font-size:11px;line-height:1.7}.project-config-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:14px 20px;border-top:1px solid #35463d}.project-config-actions span{margin-right:auto;color:#d5a978;font-size:11px}.project-config-actions button{min-width:82px}.project-config-actions button[hidden]{display:none}@media(max-width:720px){.project-config-body{grid-template-columns:190px minmax(0,1fr)}.project-config-panel{padding:18px}}
+
+.vendor-settings{display:grid;gap:12px;padding-top:16px;border-top:1px solid #35463d}.vendor-settings>strong{font-size:12px}.vendor-settings textarea{width:100%;min-height:74px;resize:vertical;background:#202627;color:var(--text);border:1px solid #42534a;border-radius:6px;padding:8px;font:11px ui-monospace,monospace}.vendor-settings [hidden]{display:none}
+
+.project-config-dialog{height:min(690px,90vh)}.project-config-fields[hidden]{display:none}.project-type-list{display:flex;flex-direction:column;gap:7px}.project-base-capability{display:block;width:100%;padding:12px;text-align:left;border:1px solid #405449;border-radius:7px;background:#26372d;color:#d8ebdc}.project-base-capability strong,.project-base-capability small,.project-capability-choice strong,.project-capability-choice small{display:block}.project-base-capability small,.project-capability-choice small{margin-top:4px;font-size:10px;color:#8b9d91}.project-capability-caption{margin:12px 2px 4px;font-size:10px;color:#91a395}.project-capability-choice{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:8px;align-items:center;padding:9px;border:1px solid #303b36;border-radius:7px;background:#202627}.project-capability-choice.active{border-color:#7ba987;background:#26342b}.project-capability-choice.enabled input{accent-color:#77bc8d}.project-capability-choice button{padding:0;text-align:left;background:none;border:none;color:#c7d9ca}.project-capability-choice button:hover{color:#e4f5e7}.project-capability-choice input{width:15px;height:15px;margin:0}.project-capability-evidence{grid-column:2;color:#84a88d;font-size:9px;font-style:normal}.project-detected-files{padding:10px;border:1px solid #35443a;border-radius:6px;color:#91a596;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+
+.project-capability-group{display:flex;flex-direction:column;gap:7px;margin:0;padding:10px 0 0;border:0;border-top:1px solid #35403a;min-width:0}
+.project-capability-group legend{padding:0 7px 0 0;font-size:11px;font-weight:600;color:#b6cbbd}
+.project-capability-group+.project-capability-group{margin-top:14px}
+.project-type-list>.project-base-capability{flex-shrink:0}
+
+.project-heading{display:flex;align-items:center;gap:7px;min-width:0;flex-shrink:0;margin-bottom:8px}
+.project-heading .project-name{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-type-label{flex:0 1 auto;max-width:52%;min-width:0;padding:2px 6px;border:1px solid #3b5142;border-radius:4px;background:#202d24;color:#aac6b1;font-size:9px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#project-sidebar>.search{margin-top:12px;margin-bottom:10px;flex-shrink:0}
+#project-sidebar>.file-tree{margin-top:0}

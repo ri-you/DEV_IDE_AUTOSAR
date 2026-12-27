@@ -1,0 +1,323 @@
+<!--
+  Local Code Studio
+
+  Copyright (c) 2026 RI-YOU
+  SPDX-License-Identifier: MIT
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Local Code Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extensions.css">
+  <link rel="stylesheet" href="diff-preview.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="autosar.css">
+  <link rel="stylesheet" href="protocol-simulator.css">
+  <link rel="stylesheet" href="project-config.css">
+  <link rel="stylesheet" href="design-editor.css">
+  <link rel="stylesheet" href="mcp-defaults.css">
+  <link rel="stylesheet" href="rag.css">
+  <link rel="stylesheet" href="rag-graph.css">
+  <link rel="stylesheet" href="attachments.css">
+  <link rel="stylesheet" href="build.css">
+</head>
+<body>
+  <header class="topbar"><div class="brand">Local Code <b>Studio</b><span class="badge">v0.14.0</span></div><div class="build-toolbar" role="group" aria-label="构建与运行"><button id="build-repair" type="button" hidden>修复编译错误</button><button id="build-compile" class="build-action" type="button" aria-label="编译" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4M12.5 7.5l5-5 4 4-5 5M13.5 8.5 4 18a2.1 2.1 0 0 0 3 3l9.5-9.5"/></svg></button><button id="build-run" class="build-action" type="button" aria-label="运行" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 13 8-13 8V4Z"/></svg></button><button id="build-debug" class="build-action" type="button" aria-label="调试" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5a3 3 0 0 1 6 0M5 8l3 2m11-2-3 2M4 14h3m13 0h-3M5 20l3-2m11 2-3-2M8 10a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0v-6ZM12 10v10"/></svg></button></div><div class="top-actions"><button id="account-toggle" class="account-avatar" type="button" aria-label="账号与激活" title="账号与激活"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span id="account-initials" hidden data-i18n-ignore></span><i aria-hidden="true"></i></button><button id="mcp-toggle" class="subtle">MCP 工具</button><button id="general-chat-history-toggle" class="layout-toggle active" type="button" aria-label="隐藏聊天记录" aria-controls="general-chat-sidebar" aria-expanded="true" title="隐藏聊天记录"><span class="layout-icon layout-icon-left" aria-hidden="true"></span></button><div class="layout-controls" role="group" aria-label="布局控制"><button id="toggle-left-panel" class="layout-toggle active" type="button" aria-pressed="true" title="收起左侧项目栏"><span class="layout-icon layout-icon-left" aria-hidden="true"></span><span class="sr-only">切换左侧项目栏</span></button><button id="toggle-bottom-panel" class="layout-toggle" type="button" aria-pressed="false" title="展开底部终端"><span class="layout-icon layout-icon-bottom" aria-hidden="true"></span><span class="sr-only">切换底部终端</span></button><button id="toggle-right-panel" class="layout-toggle active" type="button" aria-pressed="true" title="收起右侧编程助手"><span class="layout-icon layout-icon-right" aria-hidden="true"></span><span class="sr-only">切换右侧编程助手</span></button></div></div></header>
+  <dialog id="settings" class="connection-dialog" aria-labelledby="connection-settings-title">
+    <div class="connection-settings-heading"><div><h2 id="connection-settings-title">连接设置</h2><p>配置模型服务、访问凭据和本地命令权限。</p></div><button id="settings-close" aria-label="关闭连接设置">关闭</button></div>
+    <div class="connection-settings-body">
+      <label>模型服务 <select id="provider"><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option><option value="deepseek">DeepSeek · 云端</option><option value="openai">OpenAI · 云端</option><option value="gemini">Gemini · 云端</option></select></label>
+      <div class="address-field"><label for="endpoint">服务地址</label><div class="connection-picker" id="connection-picker"><div class="address-input"><input id="endpoint" value="http://127.0.0.1:11434" spellcheck="false" autocomplete="off"><button id="connection-toggle" aria-label="选择已保存的服务地址" aria-expanded="false" aria-controls="connection-menu">▾</button></div><div id="connection-menu" class="connection-menu" role="group" aria-label="已保存的服务地址" hidden></div></div></div>
+      <label id="token-field" hidden>API Key / Token <input id="api-key" type="password" placeholder="可选，连接成功后保存" autocomplete="off"></label>
+      <label>命令执行 <select id="command-policy"><option value="ask">每条命令确认</option><option value="disabled">禁用命令</option></select></label>
+      <div class="connection-settings-actions"><span id="connection-hint">请先在本机启动 Ollama，并下载编程模型。</span><button id="connect" class="primary">连接 / 刷新模型</button></div>
+
+    </div>
+  </dialog>
+  <main>
+    <aside id="project-sidebar" class="sidebar">
+      <div class="section-title"><span id="workspace-label">工作区</span><div><button id="extensions-toggle" type="button" class="icon" aria-label="扩展" aria-controls="extensions-panel" aria-expanded="false" title="扩展"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7v7H3zM3 14h7v7H3zM12 14h7v7h-7zM12 6l5-5 5 5-5 5z"/></svg></button><button id="collapse-tree" class="icon" title="全部收起" aria-label="全部收起" disabled>⊟</button><button id="refresh" class="icon" title="刷新索引" disabled>↻</button></div></div>
+      <section id="extensions-panel" hidden>
+        <div class="ext-tabs"><button id="ext-market" aria-pressed="true">市场</button><button id="ext-installed" aria-pressed="false">已安装</button></div>
+        <input id="ext-query" class="search" maxlength="120" type="search" spellcheck="false" placeholder="搜索 Open VSX 扩展" aria-label="搜索扩展">
+        <div class="ext-tools"><button id="ext-import">从 VSIX 安装…</button><button id="ext-refresh" aria-label="刷新" title="刷新">↻</button></div>
+        <input id="ext-file" type="file" accept=".vsix" hidden>
+        <div id="ext-status" role="status"></div>
+        <div id="ext-results" data-i18n-ignore></div>
+        <small>支持语言、语法和代码片段，不执行插件脚本。限 4 MB。</small>
+      </section>
+      <input id="search" class="search" placeholder="搜索文件、函数或代码…" aria-label="搜索代码" disabled>
+      <div class="project-heading"><button id="project-name" class="project-name" aria-expanded="true" aria-controls="file-tree">尚未选择项目</button><span id="project-type-label" class="project-type-label" hidden></span></div>
+      <input id="autosar-mode" type="checkbox" hidden disabled><span id="autosar-count" hidden></span>
+      <div id="project-empty-actions" class="project-empty-actions"><button id="empty-project-open" class="primary" type="button">打开项目</button><button id="empty-project-new" type="button">新建项目</button></div>
+      <div id="file-tree" class="file-tree"><div class="sidebar-empty">打开项目后，在这里浏览文件与代码结构。</div></div>
+      <div class="sidebar-bottom"><div id="index-info">等待建立代码索引</div><div id="rag-info" class="rag-info" title="在工程属性中配置 RAG">RAG 未启用</div><div id="vcs-info" class="vcs-info"></div></div>
+    </aside>
+    <div id="left-splitter" class="splitter" role="separator" tabindex="0" aria-label="调整项目栏宽度" aria-orientation="vertical" aria-controls="project-sidebar" title="拖动调整项目栏宽度，双击恢复默认"></div>
+    <section class="workspace">
+      <nav class="tabs"><button id="code-tab" class="tab active">代码编辑</button><button id="diff-tab" class="tab">修改预览 <span id="change-count">0</span></button><button id="autosar-tab" class="tab" hidden>AUTOSAR 架构</button><button id="protocol-tab" class="tab" hidden>SOME/IP 仿真</button><span id="file-path" class="file-path">未打开文件</span></nav>
+      <div id="code-panel" class="editor-panel">
+        <div id="welcome" class="welcome"><span class="eyebrow">YOUR CODE. YOUR MODELS.</span><h1>把想法，写进代码。</h1><p>连接本地或云端模型，让 AI 理解你的项目。<br>从浏览代码到实现功能，始终由你掌控。</p><div class="steps"><div><b>01</b><span>打开项目<small>建立文件与符号索引</small></span></div><div><b>02</b><span>描述需求<small>自动搜索并读取相关代码</small></span></div><div><b>03</b><span>检查并应用<small>查看差异，支持撤销</small></span></div></div></div>
+        <div id="editor-tabs" class="editor-tabs" role="tablist" aria-label="打开的文件" hidden></div>
+        <div id="file-tools" hidden><span id="file-meta"></span><div class="file-buttons"><span id="dirty-status"></span><span id="java-language-status" hidden></span><button id="java-definition" type="button" hidden title="跳转到定义（F12 / ⌘或Ctrl点击）">跳转定义</button><button id="java-back" type="button" hidden title="返回上一位置（Alt+←）">返回</button><button id="find-file" title="文件内搜索（⌘F / Ctrl+F）">⌕ 搜索</button><button id="save-file" disabled title="保存（⌘S / Ctrl+S）">保存</button><button id="pin">＋ 加入上下文</button></div></div>
+        <div id="editor-find" class="editor-find" role="search" hidden><input id="editor-find-input" type="search" placeholder="在当前文件中搜索" aria-label="在当前文件中搜索" autocomplete="off" spellcheck="false"><span id="editor-find-count" aria-live="polite">无结果</span><button id="editor-find-prev" type="button" title="上一个匹配项（Shift+Enter）" aria-label="上一个匹配项">↑</button><button id="editor-find-next" type="button" title="下一个匹配项（Enter）" aria-label="下一个匹配项">↓</button><button id="editor-find-close" type="button" title="关闭（Esc）" aria-label="关闭搜索">×</button></div>
+        <div id="design-editor" hidden></div>
+        <div id="code" hidden><div id="line-numbers" aria-label="代码行号和断点"></div><div class="code-editor-stack"><pre id="code-highlight" aria-hidden="true"></pre><textarea id="code-input" aria-label="代码编辑器" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div>
+      </div>
+      <div id="diff-panel" class="editor-panel" hidden><div id="diff-empty" class="empty-diff">生成代码修改后，在这里检查每个文件的变化。</div><div id="diff-content"></div><div id="diff-actions" hidden><span>请在聊天输入区确认应用或放弃修改</span></div></div>
+      <div id="autosar-panel" class="editor-panel autosar-panel" hidden>
+        <div class="autosar-toolbar"><b id="autosar-tool-profile" class="autosar-tool-profile standard">待识别</b><b id="autosar-platform" class="autosar-platform unknown">待分析</b><label>ARXML <select id="autosar-file"><option value="">全部文件</option></select></label><button id="autosar-refresh">重新解析</button><button id="autosar-validation-open" type="button">工程检查</button><button id="autosar-dictionary">数据字典</button><span id="autosar-stats">等待解析</span></div>
+        <div class="autosar-content"><div id="autosar-canvas" class="autosar-canvas"><svg id="autosar-graph" role="img" aria-label="AUTOSAR SWC、Port 与 Interface 关系图"></svg><div class="autosar-canvas-controls" role="group" aria-label="画布缩放控制"><button id="autosar-zoom-out" type="button" title="缩小画布" aria-label="缩小画布">−</button><button id="autosar-fit" type="button" title="适应画布">适应</button><button id="autosar-zoom-in" type="button" title="放大画布" aria-label="放大画布">＋</button></div><div id="autosar-empty" class="empty-diff">项目中没有可显示的 AUTOSAR 结构。</div></div><aside id="autosar-details" class="autosar-details"><h3>元素配置</h3><p>点击关系图中的 SWC、Port 或 Interface 查看和编辑 ARXML 数据。</p><small id="autosar-source-meta" class="autosar-source-meta" hidden></small><form id="autosar-node-form"><div id="autosar-fields"></div><button id="autosar-save-node" class="primary" type="submit" hidden>保存配置</button></form><button id="autosar-open-source" type="button" hidden>打开并编辑 ARXML</button><div id="autosar-warnings"></div></aside></div>
+      </div>
+      <div id="protocol-panel" class="editor-panel protocol-panel" hidden>
+        <header class="protocol-toolbar"><div><b id="protocol-title">SOME/IP 仿真测试</b><span id="protocol-summary">等待读取 ARXML 配置</span></div><button id="protocol-refresh" type="button">重新读取 ARXML</button></header>
+        <div class="protocol-workbench">
+          <aside class="protocol-configurations"><label for="protocol-configuration">ARXML 通信配置</label><select id="protocol-configuration"><option value="manual:someip">手动 SOME/IP</option></select><div id="protocol-source" class="protocol-source">未选择配置</div><div id="protocol-members" class="protocol-members"></div><div id="protocol-warnings"></div></aside>
+          <form id="protocol-form" class="protocol-form">
+            <div class="protocol-mode" role="group" aria-label="仿真模式"><button id="protocol-mode-send" class="active" type="button" aria-pressed="true">发送模式</button><button id="protocol-mode-receive" type="button" aria-pressed="false">接收模式</button></div>
+            <div class="protocol-section-title">协议与网络</div>
+            <input id="protocol-kind" type="hidden" value="someip"><div class="protocol-grid"><label>当前协议<span id="protocol-kind-label" class="protocol-kind-label">SOME/IP</span></label><label>传输方式<select id="protocol-transport"><option value="udp">UDP</option><option value="tcp">TCP</option></select></label><label>字节序<select id="protocol-byte-order"><option value="big">大端序 · Big Endian</option><option value="little">小端序 · Little Endian</option></select></label><label data-protocol-mode="send">目标地址<input id="protocol-address" value="127.0.0.1" spellcheck="false"></label><label data-protocol-mode="send">目标端口<input id="protocol-port" type="number" min="1" max="65535" value="30490"></label><label data-protocol-mode="receive" hidden>监听地址<input id="protocol-bind-address" value="0.0.0.0" spellcheck="false"></label><label data-protocol-mode="receive" hidden>监听端口<input id="protocol-bind-port" type="number" min="1" max="65535" value="30490"></label></div>
+            <div id="someip-fields"><div class="protocol-section-title">SOME/IP 报文头</div><div class="protocol-grid"><label>Service ID<input id="protocol-service-id" value="0x1234"></label><label>Method / Event ID<select id="protocol-method-select"><option value="0x0001">0x0001</option></select></label><label>Client ID<input id="protocol-client-id" value="0x0001"></label><label>Session ID<input id="protocol-session-id" value="0x0001"></label><label>Interface Version<input id="protocol-major-version" type="number" min="0" max="255" value="1"></label><label>Message Type<select id="protocol-message-type"><option value="0x00">Request · 0x00</option><option value="0x01">Request No Return · 0x01</option><option value="0x02">Notification · 0x02</option><option value="0x80">Response · 0x80</option><option value="0x81">Error · 0x81</option></select></label><label data-protocol-mode="receive" hidden>接收过滤<select id="protocol-filter"><option value="matching">只接收匹配的 Service / Method</option><option value="all">接收端口上的全部报文</option></select></label></div></div>
+            <div id="dds-fields" hidden><div class="protocol-section-title">DDS / RTPS</div><div class="protocol-grid"><label>Topic<input id="protocol-topic" placeholder="VehicleState"></label><label>Domain ID<input id="protocol-domain-id" type="number" min="0" max="232" value="0"></label><label>Writer Entity ID<input id="protocol-writer-id" value="0x000003C2"></label></div><p class="protocol-note">发送标准 RTPS DATA 子消息。Topic 与 Domain 用于对应 ARXML 配置；完整 DDS Discovery 与 QoS 协商需连接具体 DDS 实现。</p></div>
+            <div id="doip-fields" hidden><div class="protocol-section-title">DoIP 报文</div><div class="protocol-grid"><label>协议版本<input id="protocol-doip-version" value="0x02"></label><label>Payload Type<select id="protocol-doip-payload-type"><option value="0x8001">Diagnostic Message · 0x8001</option><option value="0x0001">Vehicle Identification Request · 0x0001</option><option value="0x0004">Vehicle Announcement · 0x0004</option><option value="0x0005">Routing Activation Request · 0x0005</option><option value="0x0006">Routing Activation Response · 0x0006</option><option value="0x8002">Diagnostic ACK · 0x8002</option><option value="0x8003">Diagnostic NACK · 0x8003</option></select></label><label>源逻辑地址<input id="protocol-doip-source" value="0x0E00"></label><label>目标逻辑地址<input id="protocol-doip-target" value="0x0001"></label></div></div>
+            <div id="ethernet-fields" hidden><div class="protocol-section-title">Ethernet 帧</div><div class="protocol-grid"><label>源 MAC<input id="protocol-source-mac" value="02:00:00:00:00:01"></label><label>目标 MAC<input id="protocol-destination-mac" value="FF:FF:FF:FF:FF:FF"></label><label>EtherType<input id="protocol-ether-type" value="0x0800"></label><label>VLAN ID · 0 表示无标签<input id="protocol-vlan-id" type="number" min="0" max="4095" value="0"></label></div><p class="protocol-note">完整 Ethernet 帧通过 UDP/TCP 仿真链路传输，可用于跨平台软件仿真；直接访问物理二层网卡需要平台驱动。</p></div>
+            <div id="can-fields" hidden><div class="protocol-section-title"><span id="protocol-can-title">CAN 帧</span></div><div class="protocol-grid"><label>CAN ID<input id="protocol-can-id" value="0x100"></label><label>帧格式<select id="protocol-can-extended"><option value="false">标准帧 · 11 bit</option><option value="true">扩展帧 · 29 bit</option></select></label><label>远程帧<select id="protocol-can-rtr"><option value="false">数据帧</option><option value="true">RTR 远程帧</option></select></label><label id="protocol-can-brs-field" hidden>Bit Rate Switch<select id="protocol-can-brs"><option value="true">启用 BRS</option><option value="false">禁用 BRS</option></select></label><label data-protocol-mode="receive" hidden>接收过滤<select id="protocol-can-filter"><option value="matching">只接收匹配 CAN ID</option><option value="all">接收总线全部帧</option></select></label></div><p class="protocol-note">使用内置 UDP 虚拟 CAN 总线，无需操作系统 CAN 驱动；CAN 最大 8 字节，CAN FD 最大 64 字节。</p></div>
+            <div class="protocol-parameter-heading"><div><div class="protocol-section-title">自定义参数</div><small>按列表顺序序列化或解析报文载荷。</small></div><button id="protocol-parameter-add" type="button">＋ 添加参数</button></div><div id="protocol-parameters" class="protocol-parameters"></div>
+            <label class="protocol-payload" data-protocol-mode="send">原始载荷<textarea id="protocol-payload" rows="5" spellcheck="false" placeholder="未添加参数时使用，例如 01 02 FF 00"></textarea><select id="protocol-encoding"><option value="hex">HEX 字节</option><option value="text">UTF-8 文本</option></select></label>
+            <div class="protocol-actions"><span id="protocol-state" data-state="stopped">未监听</span><button id="protocol-listen" data-protocol-mode="receive" type="button" hidden>开始监听</button><button id="protocol-stop" data-protocol-mode="receive" type="button" disabled hidden>停止</button><button id="protocol-send" data-protocol-mode="send" class="primary" type="submit">发送报文</button></div>
+          </form>
+          <section class="protocol-log-panel"><header><b>通信日志</b><button id="protocol-clear" type="button">清空</button></header><div id="protocol-log" class="protocol-log" role="log" aria-live="polite"><div class="protocol-log-empty">监听或发送后在这里查看原始报文与解析结果。</div></div></section>
+        </div>
+      </div>
+      <footer class="editor-footer"><span id="workspace-status">就绪</span><button id="undo" disabled>↶ 撤销最近一次修改</button></footer>
+    </section>
+    <div id="right-splitter" class="splitter" role="separator" tabindex="0" aria-label="调整聊天栏宽度" aria-orientation="vertical" aria-controls="chat-sidebar" title="拖动调整聊天栏宽度，双击恢复默认"></div>
+    <aside id="chat-sidebar" class="assistant-panel">
+      <div class="assistant-header"><div class="assistant-mode-heading"><label class="sr-only" for="assistant-mode">助手模式</label><select id="assistant-mode" aria-label="助手模式"><option value="code">编程助手</option><option value="chat">聊天助手</option></select></div><div class="assistant-header-actions"><div id="chat-model-slot" class="chat-model-slot" hidden></div><span id="provider-badge" class="badge" data-state="disconnected" aria-label="Ollama，未连接">OLLAMA</span><button id="settings-toggle" class="subtle">连接设置</button></div></div>
+      <div class="assistant-connection" hidden><span id="connection" class="connection">Ollama 未连接</span></div>
+      <div class="model-row"><label for="model">模型</label><select id="model"><option value="">先连接模型服务</option></select><div class="chat-actions"><button id="chat-new" type="button" title="新建聊天" aria-label="新建聊天" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="chat-history-toggle" type="button" title="历史聊天" aria-label="历史聊天" aria-expanded="false" aria-controls="chat-history-menu" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3 2"/></svg></button><div id="chat-history-menu" class="chat-history-menu" role="group" aria-label="历史聊天" hidden></div></div></div>
+      <div id="messages" class="messages"><div class="intro"><h2>从一个想法开始</h2><p>我可以自动理解需求、执行命令或生成代码修改。</p><button class="suggestion" data-prompt="请分析这个项目的技术栈、入口文件和主要模块。">理解这个项目 <span>↗</span></button><button class="suggestion" data-prompt="请在我选中的文件中实现以下功能：">实现一个功能 <span>↗</span></button><p class="hint">助手会自动判断处理方式、搜索项目并读取相关代码；也可加入文件，优先定位你关注的部分。</p></div></div>
+      <div id="context" class="context" hidden></div>
+      <section id="command-approval" class="inline-approval" aria-live="assertive" hidden><strong id="command-approval-title">确认执行命令</strong><code id="command-approval-command"></code><small id="command-approval-detail"></small><div class="approval-buttons"><button id="command-deny">拒绝</button><button id="command-allow" class="primary">允许执行</button></div></section>
+      <section id="change-approval" class="inline-approval" aria-live="polite" hidden><strong>代码修改等待确认</strong><small id="change-approval-detail"></small><div class="approval-buttons"><button id="review-changes">查看差异</button><button id="discard-changes">放弃</button><label class="repair-choice"><input id="repair-after-apply" type="checkbox" checked>验证失败时继续修复（每轮确认）</label><button id="apply" class="primary">应用修改</button></div></section>
+      <div class="composer"><div class="rag-composer-tools"><button id="rag-picker-toggle" type="button" disabled>RAG 资料库 · 未使用</button></div><div id="composer-resizer" class="composer-resizer" role="separator" tabindex="0" aria-label="调整输入框高度" aria-orientation="horizontal" aria-controls="prompt" title="拖动上沿调整输入框高度，双击恢复默认"><span aria-hidden="true"></span></div><div id="attachments" class="composer-attachments" aria-label="待发送附件" hidden></div><textarea id="prompt" placeholder="描述你的需求…" aria-label="描述编程需求" rows="4"></textarea><div class="send-row"><button id="attach" type="button" class="attach-button" title="添加图片或文本、代码文件">＋ 图片/文件</button><span>⌘ / Ctrl + Enter 发送</span><button id="stop" hidden>停止</button><button id="send" class="primary" disabled>发送 ↑</button></div></div>
+      <div id="general-chat" class="general-chat" hidden><nav id="general-chat-sidebar" class="general-chat-sidebar" aria-label="聊天记录"><div class="general-chat-sidebar-head"><strong>聊天记录</strong><button id="general-chat-new" type="button">＋ 新建聊天</button></div><div id="general-chat-list" class="general-chat-list"></div></nav><div class="general-chat-main"><div id="general-chat-messages" class="general-chat-messages" role="log" aria-live="polite"></div><section id="general-computer-approval" class="general-computer-approval" hidden><strong>确认电脑操作</strong><code id="general-computer-action"></code><p id="general-computer-reason"></p><div><button id="general-computer-deny" type="button">拒绝</button><button id="general-computer-allow" type="button" class="primary">允许本次操作</button></div></section><form id="general-chat-form" class="general-chat-composer"><div id="general-chat-attachments" class="composer-attachments" aria-label="待发送附件" hidden></div><textarea id="general-chat-prompt" rows="3" aria-label="聊天内容" placeholder="输入消息…"></textarea><div class="general-chat-send"><button id="general-chat-attach" type="button" class="attach-button" title="添加图片或文本、代码文件">＋ 图片/文件</button><button id="general-chat-computer" type="button" class="general-chat-computer" aria-pressed="false" title="查看文件、桌面和屏幕权限">执行权限</button><select id="general-chat-approval-policy" aria-label="电脑操作审批模式"><option value="ask">请求批准</option><option value="assist">帮我批准</option><option value="full">完全授权权限</option></select><select id="general-chat-step-budget" aria-label="每轮操作预算" title="达到预算后暂停，可继续"><option value="20">20 步</option><option value="60" selected>60 步</option><option value="120">120 步</option><option value="200">200 步</option></select><span>Enter 发送 · Shift + Enter 换行</span><button id="general-chat-pause" type="button" hidden>暂停任务</button><button id="general-chat-stop" type="button" hidden>停止</button><button id="general-chat-send" type="submit" class="primary">发送 ↑</button></div></form></div></div>
+    </aside>
+    <section id="terminal-panel" class="terminal-panel" aria-label="集成终端">
+      <div id="terminal-resizer" class="terminal-resizer" role="separator" tabindex="0" aria-label="调整终端高度" aria-orientation="horizontal"></div>
+      <header class="terminal-heading"><div class="terminal-heading-main"><div class="bottom-tabs" role="tablist" aria-label="下方区域"><button id="bottom-terminal-tab" type="button" role="tab" aria-selected="true" aria-controls="terminal-output">终端</button><button id="bottom-log-tab" type="button" role="tab" aria-selected="false" aria-controls="app-log-panel">日志 <span id="app-log-count" hidden>0</span></button></div></div><div><button id="terminal-clear" class="subtle" type="button">清屏</button><button id="app-log-clear" class="subtle" type="button" hidden>清空日志</button><button id="terminal-stop" class="subtle" type="button" hidden>停止</button><button id="terminal-close" class="subtle" type="button" aria-label="关闭下方区域">关闭</button></div></header>
+      <div id="terminal-output" class="terminal-output" role="log" aria-live="polite" aria-label="终端输出"></div>
+      <form id="terminal-form" class="terminal-form"><button id="terminal-ai-toggle" class="terminal-ai-control" type="button" aria-label="切换终端 AI 模式" aria-pressed="false" title="连接模型后可开启">AI</button><span id="terminal-prompt-icon" aria-hidden="true">›</span><input id="terminal-input" aria-label="输入终端命令" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="输入命令，按 Enter 执行"><button id="terminal-submit" class="primary" type="submit">运行</button></form>
+      <section id="app-log-panel" class="app-log-panel" role="tabpanel" aria-label="操作日志" hidden><div class="app-log-filters log-unified-toolbar"><label>查看内容<select id="engineering-view"><option value="activity">活动日志</option><option value="tasks">任务与完整日志</option><option value="executions">执行任务</option><option value="recovery">文件操作恢复</option><option value="health">执行环境自检</option><option value="acceptance">真实模型验收</option><option value="diagnostics">编译错误</option><option value="checkpoints">恢复检查点</option><option value="worktrees">独立工作树</option></select></label><div id="app-log-filters" class="log-activity-controls"><label class="app-log-search-label">搜索 <input id="app-log-search" type="search" aria-label="搜索日志" placeholder="搜索日志内容…" autocomplete="off" spellcheck="false"></label><label>渠道 <select id="app-log-source"><option value="all">全部渠道</option></select></label><label>级别 <select id="app-log-level"><option value="all">全部级别</option><option value="info">信息</option><option value="success">成功</option><option value="warning">警告</option><option value="error">错误</option></select></label><span id="app-log-results" role="status">0 条</span></div><span id="log-project-scope"></span></div><div id="app-log-list" class="app-log-list" role="log" aria-live="polite"></div><div id="engineering-records" class="engineering-records" hidden><div id="worktree-create-row" hidden><label>起始 Git 引用<input id="worktree-ref" value="HEAD" spellcheck="false"></label><p>工作树从已提交的 Git 引用创建，未提交修改不会复制。</p><button id="worktree-create" type="button">创建独立工作树</button></div><div id="engineering-list"></div><pre id="task-log-content" data-i18n-ignore hidden></pre><button id="task-log-more" type="button" hidden>继续读取日志</button><p id="engineering-feedback" role="status"></p></div></section>
+    </section>
+  </main>
+  <dialog id="build-dialog" class="build-dialog" aria-labelledby="build-dialog-title"><form id="build-form"><div class="build-dialog-heading"><div><h2 id="build-dialog-title">构建与运行</h2><p id="build-project-path"></p></div><button id="build-close" type="button" aria-label="关闭构建配置">关闭</button></div><div class="build-dialog-body"><label>构建方式<select id="build-system"></select></label><label>编译命令<input id="build-command" spellcheck="false" autocomplete="off" placeholder="例如 cmake -S . -B build && cmake --build build"></label><label>运行命令<input id="run-command" spellcheck="false" autocomplete="off" placeholder="例如 ./build/app"></label><label>调试命令<input id="debug-command" spellcheck="false" autocomplete="off" placeholder="例如 lldb --batch -o run -- ./build/app"></label><details id="runtime-settings" open><summary>Java / Python 工程环境</summary><div class="engineering-grid"><label>Python 解释器<input id="runtime-python" list="runtime-python-options" spellcheck="false" placeholder="自动识别，或填写解释器路径"><datalist id="runtime-python-options"></datalist></label><label>JDK 目录<input id="runtime-java" list="runtime-java-options" spellcheck="false" placeholder="自动识别，或填写 JDK 目录"><datalist id="runtime-java-options"></datalist></label></div><details id="java-tools"><summary>Maven / Gradle</summary>
+<div class="engineering-grid">
+<label>Maven Home<input id="mavenHome" list="runtime-maven-options" spellcheck="false"><datalist id="runtime-maven-options"></datalist></label>
+<label>Maven settings.xml<input id="mavenSettings" spellcheck="false"></label>
+<label>Maven 本地仓库<input id="mavenRepository" spellcheck="false"></label>
+<label>Maven Profiles<input id="mavenProfiles" placeholder="dev,local" spellcheck="false"></label>
+<label>Gradle Home<input id="gradleHome" list="runtime-gradle-options" spellcheck="false"><datalist id="runtime-gradle-options"></datalist></label>
+<label>Gradle User Home<input id="gradleUserHome" spellcheck="false"></label>
+<label>Gradle JVM (JDK)<input id="gradleJavaHome" list="runtime-java-options" spellcheck="false"></label>
+</div>
+<p>路径可相对工程根目录。默认构建优先使用 Wrapper，改用本机工具时请将构建命令改为 mvn 或 gradle。</p>
+</details><div class="runtime-actions"><button id="runtime-choose-jdk" type="button">选择 JDK 目录</button><button id="runtime-discover" type="button">查找本机环境</button><button id="runtime-check" type="button">检查工程环境</button></div><pre id="runtime-feedback" role="status" data-i18n-ignore></pre><p>留空时沿用自动环境；选定后用于终端、运行、构建及 AI 验证。</p></details><details id="launch-settings"><summary>项目运行配置</summary><div class="runtime-actions"><label>当前运行配置<select id="launch-select"><option value="">使用自定义运行命令</option></select></label><button id="launch-new" type="button">新增运行配置</button><button id="launch-delete" type="button">删除运行配置</button></div><div id="launch-fields" class="engineering-grid" hidden><label>配置名称<input id="launch-name" maxlength="120"></label><label>入口类型<select id="launch-type"><option value="python-file">Python 文件</option><option value="python-module">Python 模块</option><option value="java-main">Java Main 类</option><option value="java-jar">Java JAR</option><option value="kotlin-main">Kotlin/JVM Main</option><option value="kotlin-jar">Kotlin JAR</option></select></label><label>运行入口<input id="launch-entry" spellcheck="false" placeholder="例如 main.py、app.main 或 com.example.Main"></label><label>工作目录<input id="launch-cwd" spellcheck="false" placeholder="相对于工程目录，留空使用工程根目录"></label><label>程序参数（JSON 数组）<textarea id="launch-args" rows="2" spellcheck="false">[]</textarea></label><label>Spring Boot Active Profiles<input id="launch-springProfiles" placeholder="dev,local" spellcheck="false"></label><label>JVM 参数（JSON 数组）<textarea id="launch-vm" rows="2" spellcheck="false">[]</textarea></label><label>Java 类路径（JSON 数组）<textarea id="launch-classpath" rows="2" spellcheck="false">[]</textarea></label><label>运行环境变量（JSON）<textarea id="launch-env" rows="2" spellcheck="false">{}</textarea></label></div><p>当前运行配置优先于自定义运行命令；调试仍使用单独的调试命令。</p></details><details id="build-advanced"><summary>C/C++ 与构建环境</summary><div class="engineering-grid"><label>配置预设<select id="cmake-configure-preset"><option value="">无预设</option></select></label><label>构建预设<select id="cmake-build-preset"><option value="">无预设</option></select></label><label>构建目录<input id="cmake-build-directory" value="build" spellcheck="false"></label><label>构建类型<select id="cmake-build-type"><option value="">默认</option><option>Debug</option><option>Release</option><option>RelWithDebInfo</option><option>MinSizeRel</option></select></label><label>工具链文件<input id="cmake-toolchain" spellcheck="false" placeholder="例如 cmake/toolchain.cmake"></label><label>构建目标<input id="cmake-target" spellcheck="false"></label><label>C 编译器<input id="cmake-c-compiler" spellcheck="false"></label><label>C++ 编译器<input id="cmake-cxx-compiler" spellcheck="false"></label><label>超时（秒）<input id="build-timeout" type="number" min="1" max="86400" value="1800"></label><label>环境变量（JSON）<textarea id="build-environment" rows="3" spellcheck="false">{}</textarea></label></div><p id="compilation-database-status"></p><label><input id="cmake-managed" type="checkbox">根据以上 CMake 配置生成编译命令</label></details><p class="build-dialog-note">命令在当前项目目录中执行，输出显示在下方终端。优先使用项目已有的 CMake、Make、Gradle 或 Maven 配置；未配置的操作会打开此窗口。</p><span id="build-feedback" role="status"></span></div><div class="build-dialog-actions"><button id="build-cancel" type="button">取消</button><button id="build-save" class="primary" type="submit">保存配置</button></div></form></dialog>
+  <dialog id="new-file-dialog" class="new-project-dialog" aria-labelledby="new-file-title">
+    <form id="new-file-form">
+      <h2 id="new-file-title">新建文件</h2>
+      <p id="new-file-directory" data-i18n-ignore></p>
+      <label>文件名（包含扩展名）<input id="new-file-name" maxlength="255" autocomplete="off" spellcheck="false" required placeholder="例如 Main.java、main.py"></label>
+      <div id="new-file-error" class="new-project-error" role="alert" hidden></div>
+      <div class="new-project-actions"><button id="new-file-cancel" type="button">取消</button><button id="new-file-confirm" class="primary" type="submit">确定</button></div>
+    </form>
+  </dialog>
+  <dialog id="new-project-dialog" class="new-project-dialog" aria-labelledby="new-project-title">
+    <form id="new-project-form">
+      <h2 id="new-project-title">新建项目</h2>
+      <p>在指定目录下创建一个空文件夹，并作为项目打开。</p>
+      <label>项目名称<input id="new-project-name" maxlength="100" autocomplete="off" required placeholder="例如 MyProject"></label>
+      <label>存放目录<div class="new-project-location"><input id="new-project-parent" readonly placeholder="请选择目录" aria-label="新项目存放目录"><button id="new-project-choose-parent" type="button">选择目录</button></div></label>
+      <div id="new-project-error" class="new-project-error" role="alert" hidden></div>
+      <div class="new-project-actions"><button id="new-project-cancel" type="button">取消</button><button id="new-project-create" class="primary" type="submit">创建并打开</button></div>
+    </form>
+  </dialog>
+  <dialog id="project-config-dialog" class="project-config-dialog" aria-labelledby="project-config-title">
+    <div class="project-config-heading"><h2 id="project-config-title">工程能力与属性</h2><p id="project-config-path"></p></div>
+    <div class="project-config-body">
+      <nav class="project-type-list" aria-label="工程能力">
+        <button type="button" class="project-base-capability"><strong>通用代码工程</strong><small>代码索引、编辑与 AI 助手始终可用</small></button>
+        <div class="project-capability-choice" data-capability="design"><input type="checkbox" aria-label="启用架构设计"><button type="button"><strong>架构设计</strong><small>模块、连线与设计图文件</small></button></div>
+        <p class="project-capability-caption">按需多选，也可以全部不选</p>
+        <fieldset class="project-capability-group" data-capability-group="automotive"><legend>车载软件</legend>
+        <div class="project-capability-choice" data-capability="autosar"><input type="checkbox" aria-label="启用 AUTOSAR"><button type="button"><strong>AUTOSAR</strong><small>ARXML 架构与厂商校验</small></button></div>
+        <div class="project-capability-choice" data-capability="adas"><input type="checkbox" aria-label="启用智能驾驶与仿真"><button type="button"><strong>智能驾驶 / 仿真</strong><small>ROS 2、场景与道路文件</small></button></div>
+        <div class="project-capability-choice" data-capability="diagnostics"><input type="checkbox" aria-label="启用诊断工程"><button type="button"><strong>诊断工程</strong><small>ODX / PDX 资料</small></button></div>
+        <div class="project-capability-choice" data-capability="calibration"><input type="checkbox" aria-label="启用标定与测量"><button type="button"><strong>标定与测量</strong><small>A2L / MF4 资料</small></button></div>
+        <div class="project-capability-choice" data-capability="aaos"><input type="checkbox" aria-label="启用车载 Android"><button type="button"><strong>车载 Android</strong><small>AAOS / VHAL 配置</small></button></div>
+        </fieldset>
+        <fieldset id="project-software-choices" class="project-capability-group" data-capability-group="software"><legend>普通软件开发</legend></fieldset>
+      </nav>
+      <section class="project-config-panel"><h3 id="project-config-kind-title"></h3><p id="project-config-kind-description"></p>
+        <div class="project-config-fields" data-project-panel="design" hidden><div class="project-config-note">启用后会在项目根目录创建 main.design，已有文件不会覆盖。双击任意 .design 文件可编辑架构图，支持模块、说明和有向连线。</div></div>
+        <div class="project-config-fields" data-project-panel="general"><div class="project-config-note">通用代码索引、编辑、AI 助手、命令执行始终可用。左侧开发模式均为可选项，可以多选，也可以全部不选。选择模式后可设置项目内的源码或资料目录。</div></div>
+        <div class="project-config-fields" data-project-panel="autosar" hidden><label>工具配置<select id="project-autosar-profile"><option value="auto">自动识别</option><option value="standard">标准 AUTOSAR</option><option value="eb">EB（按 CP / AP 识别）</option><option value="vector">Vector（按 CP / AP 识别）</option></select></label><label>平台<select id="project-autosar-platform"><option value="auto">自动识别 CP / AP</option><option value="CP">Classic Platform</option><option value="AP">Adaptive Platform</option><option value="MIXED">CP + AP 混合工程</option></select></label><div class="project-config-note">默认关联项目内全部 ARXML，并加载 SWC、Port、Interface、数据类型及连接关系。</div><div class="vendor-settings"><strong>厂商工具校验</strong><label>校验工具<select id="project-vendor-tool"><option value="auto">根据工程类型选择</option><option value="vector">Vector DaVinci Configurator (CP)</option><option value="vector-adaptive">Vector DaVinci Developer Adaptive (AP)</option><option value="eb-tresos">EB tresos (CP)</option><option value="eb-corbos">EB corbos (AP)</option></select></label><label>可执行文件绝对路径<input id="project-vendor-executable" spellcheck="false" placeholder="本机已安装工具的命令行程序绝对路径"></label><label>厂商工程文件或目录<input id="project-vendor-project" spellcheck="false" placeholder="Vector CP：.dvjson；Vector AP：.adpa"></label><label id="project-vendor-bsw-label">Vector BSW Package 目录<input id="project-vendor-bsw" spellcheck="false" placeholder="CP 必填，AP 可选"></label><label id="project-vendor-args-label">EB 校验参数（每行一个参数）<textarea id="project-vendor-args" rows="3" spellcheck="false" placeholder="按已安装版本的手册填写；用 {project} 表示工程路径"></textarea></label><p class="project-config-note">厂商校验需用户已安装并授权的工具。点击“工程检查”中的“运行厂商校验”才会执行；EB 参数需按安装版本配置。</p></div></div>
+        <div class="project-config-fields" data-project-panel="adas" hidden><div class="project-config-note">识别 ROS 2 包、OpenSCENARIO 场景和 OpenDRIVE 道路资料；当前阶段提供资料归类与项目上下文配置。</div><label>ROS 2 工作区目录<input id="project-adas-ros-root" placeholder="留空扫描整个工程；例如 src" spellcheck="false"></label><label>场景目录<input id="project-adas-scenario-root" placeholder="例如 scenarios" spellcheck="false"></label><label>道路地图目录<input id="project-adas-map-root" placeholder="例如 maps" spellcheck="false"></label><div class="project-detected-files" data-detected="adas"></div></div>
+        <div class="project-config-fields" data-project-panel="diagnostics" hidden><div class="project-config-note">关联 ODX / PDX 诊断资料。PDX 为二进制包，仅记录文件路径；不会作为普通代码读取。</div><label>诊断资料目录<input id="project-diagnostics-odx-root" placeholder="例如 diagnostics" spellcheck="false"></label><div class="project-detected-files" data-detected="diagnostics"></div></div>
+        <div class="project-config-fields" data-project-panel="calibration" hidden><div class="project-config-note">关联 A2L 描述文件与 MF4 测量记录。MF4 仅作为资料登记，不纳入代码索引。</div><label>A2L 资料目录<input id="project-calibration-a2l-root" placeholder="例如 calibration" spellcheck="false"></label><label>测量记录目录<input id="project-calibration-measurement-root" placeholder="例如 measurements" spellcheck="false"></label><div class="project-detected-files" data-detected="calibration"></div></div>
+        <div class="project-config-fields" data-project-panel="aaos" hidden><div class="project-config-note">关联车载 Android 工程及 VHAL 接口配置；不改变现有代码编辑和构建方式。</div><label>车载模块目录<input id="project-aaos-module-root" placeholder="例如 packages/services/Car" spellcheck="false"></label><label>VHAL 接口目录<input id="project-aaos-vhal-root" placeholder="例如 hardware/interfaces/automotive" spellcheck="false"></label><div class="project-detected-files" data-detected="aaos"></div></div>
+        <div id="project-software-panels" hidden></div>
+        <div class="rag-settings"><div class="rag-settings-heading"><strong>此项目使用的 RAG 资料库</strong><label><input id="rag-enabled" type="checkbox"> 启用</label></div><p>从 RAG 菜单管理的资料库中选择。项目代码仍使用独立的代码索引，不会自动写入向量库。</p><div id="rag-project-libraries" class="rag-project-libraries"></div><div class="rag-settings-actions"><span id="rag-settings-status">RAG 未启用</span><button id="rag-reindex" type="button" disabled>更新索引</button></div></div>
+      </section>
+    </div>
+    <div class="project-config-actions"><span id="project-config-feedback" role="status"></span><button id="project-config-cancel">取消</button><button id="project-config-save" class="primary">保存并加载项目</button></div>
+  </dialog>
+  <dialog id="autosar-dictionary-dialog" class="autosar-dictionary-dialog" aria-labelledby="autosar-dictionary-title">
+    <div class="mcp-heading"><div><h2 id="autosar-dictionary-title">AUTOSAR 数据字典</h2><p>显示项目中已有的 SWC、Interface、Port 和数据类型；新增内容写入 LocalCodeStudio.autosar.arxml。</p></div><button id="autosar-dictionary-close">关闭</button></div>
+    <div class="autosar-dictionary-body">
+      <div class="autosar-entry-list"><div class="autosar-entry-list-head"><strong>配置项</strong><div class="autosar-entry-create"><button id="autosar-entry-new-swc" type="button">＋ SWC</button><button id="autosar-entry-new-interface" type="button">＋ Interface</button><button id="autosar-entry-new-port" type="button">＋ Port</button><button id="autosar-entry-new" type="button">＋ 其他</button></div></div><input id="autosar-entry-search" class="autosar-entry-search" type="search" placeholder="搜索名称、类型或来源文件…" aria-label="搜索 AUTOSAR 配置项" autocomplete="off" spellcheck="false"><div id="autosar-entries"></div></div>
+      <form id="autosar-entry-form">
+        <input id="autosar-entry-id" type="hidden">
+        <label>类型<select id="autosar-entry-kind"><option value="swc">Software Component</option><option value="interface">Port / Service Interface</option><option value="port">P / R / PR Port</option><option value="application-data-type">Application Data Type</option><option value="implementation-data-type">Implementation Data Type</option><option value="base-type">SW Base Type</option><option value="unit">Unit</option><option value="compu-method">Compu Method</option><option value="data-constraint">Data Constraint</option></select></label>
+        <label>SHORT-NAME<input id="autosar-entry-name" required pattern="[A-Za-z_][A-Za-z0-9_]*"></label>
+        <label>AR-PACKAGE<input id="autosar-entry-package" value="LocalCodeStudio" required></label>
+        <label id="autosar-variant-field">子类型<select id="autosar-entry-variant"></select></label>
+        <label id="autosar-member-kind-field" hidden>Service 成员类型<select id="autosar-entry-member-kind"><option value="event">Event</option><option value="field">Field</option><option value="method">Method</option></select></label>
+        <label id="autosar-is-service-field" hidden>IS-SERVICE<select id="autosar-entry-is-service"><option value="false">false</option><option value="true">true</option></select></label>
+        <label id="autosar-major-version-field" hidden>MAJOR-VERSION<input id="autosar-entry-major-version" type="number" min="1" value="1"></label>
+        <label id="autosar-minor-version-field" hidden>MINOR-VERSION<input id="autosar-entry-minor-version" type="number" min="0" value="0"></label>
+        <label id="autosar-field-access-field" hidden>Field 访问方式<select id="autosar-entry-field-access"><option value="getter-notifier">Getter + Notifier</option><option value="getter">Getter</option><option value="getter-setter-notifier">Getter + Setter + Notifier</option><option value="getter-setter">Getter + Setter</option></select></label>
+        <label id="autosar-platform-field">平台<select id="autosar-entry-platform"><option value="CP">Classic Platform</option><option value="AP">Adaptive Platform</option></select></label>
+        <label id="autosar-owner-field">所属 SWC<select id="autosar-entry-owner"><option value="">请选择 SWC</option></select></label>
+        <label id="autosar-member-field">成员 / Data Element<input id="autosar-entry-member" placeholder="VehicleSpeed"></label>
+        <label id="autosar-reference-field">类型或接口引用<select id="autosar-entry-reference"><option value="">不设置引用</option></select></label>
+        <label id="autosar-bits-field">位宽<input id="autosar-entry-bits" type="number" min="1" max="4096" value="8"></label>
+        <p id="autosar-entry-help"></p><div class="autosar-form-actions"><button id="autosar-entry-delete" type="button">删除</button><button class="primary" type="submit">保存到 ARXML</button></div>
+      </form>
+    </div><div id="autosar-dictionary-feedback" role="status"></div>
+  </dialog>
+  <dialog id="autosar-validation-dialog" class="autosar-validation-dialog" aria-labelledby="autosar-validation-title">
+    <div class="mcp-heading"><div><h2 id="autosar-validation-title">AUTOSAR 工程检查</h2><p id="autosar-validation-summary">等待检查</p></div><button id="autosar-validation-close" type="button">关闭</button></div>
+    <div class="autosar-validation-body"><p id="autosar-validation-scope"></p><div class="autosar-validation-vendor"><button id="autosar-vendor-run" type="button">运行厂商校验</button><button id="autosar-vendor-cancel" type="button" hidden>停止</button><span id="autosar-vendor-status">厂商校验尚未运行</span></div><div class="autosar-validation-filters"><label>来源 <select id="autosar-validation-source"><option value="all">全部</option><option value="builtin">内置检查</option><option value="vendor">厂商工具</option></select></label><label>级别 <select id="autosar-validation-severity"><option value="all">全部</option><option value="error">错误</option><option value="warning">警告</option></select></label><label>文件 <select id="autosar-validation-file"><option value="">全部文件</option></select></label></div><div id="autosar-validation-list" role="list"></div><details class="autosar-vendor-log"><summary>厂商原始日志</summary><pre id="autosar-vendor-log"></pre></details></div>
+  </dialog>
+  <dialog id="mcp-dialog" aria-labelledby="mcp-title">
+    <div class="mcp-heading"><h2 id="mcp-title">MCP Servers</h2><button id="mcp-close" aria-label="关闭 MCP 设置">关闭</button></div>
+    <div class="mcp-body">
+    <p class="mcp-note">连接本地 stdio 或远程 HTTP / SSE 服务，加载工具供助手调用。软件内置 Node、npm/npx 和 uv/uvx 运行环境；通过这些入口添加服务器时不依赖系统预装运行时。连接会执行第三方服务器代码，仅连接你信任的服务器。</p>
+    <div id="mcp-servers"></div>
+    <details id="mcp-config-section"><summary>编辑 / 导入服务器配置</summary>
+      <p class="mcp-note">粘贴 mcpServers JSON。approval 默认为 ask（每次确认），设为 auto 可自动调用该服务器工具。配置中的 env 和 headers 会加密保存；可为每个服务器开启启动时自动连接。</p>
+      <label class="mcp-import">导入 JSON 文件 <input id="mcp-import" type="file" accept=".json,application/json"></label>
+      <textarea id="mcp-config" aria-label="MCP 服务器 JSON 配置" spellcheck="false" rows="12"></textarea>
+      <button id="mcp-save" class="primary">保存配置</button>
+      <details class="mcp-example"><summary>配置示例</summary><pre>{
+  "mcpServers": {
+    "local-tools": {
+      "command": "node",
+      "args": ["/absolute/path/to/server.js"],
+      "env": {},
+      "approval": "ask"
+    },
+    "fetch": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch"],
+      "approval": "ask"
+    },
+    "remote-tools": {
+      "type": "http",
+      "url": "https://your-server.example/mcp",
+      "headers": {"Authorization": "Bearer YOUR_TOKEN"},
+      "approval": "ask"
+    }
+  }
+}</pre></details>
+    </details>
+    <div id="mcp-feedback" role="status"></div>
+    </div>
+  </dialog>
+  <dialog id="chat-delete-dialog" class="chat-delete-dialog" aria-labelledby="chat-delete-title"><form method="dialog"><h2 id="chat-delete-title">删除聊天记录？</h2><p id="chat-delete-description"></p><div class="chat-delete-actions"><button type="submit" value="cancel">取消</button><button type="submit" value="delete" class="chat-delete-confirm">删除</button></div></form></dialog>
+  <div id="toast" role="status" popover="manual" hidden></div>
+
+  <dialog id="vcs-dialog" class="build-dialog engineering-dialog"><form id="vcs-form"><div class="build-dialog-heading"><h2 id="vcs-title">版本控制</h2><button id="vcs-close" type="button">关闭</button></div><div class="build-dialog-body"><p id="vcs-scope" data-i18n-ignore></p><p id="vcs-note"></p><div id="vcs-commit-fields" hidden><label id="vcs-message-field">提交说明<textarea id="vcs-message" rows="4" maxlength="8000" required></textarea></label><p id="vcs-file-note">选择要提交的文件；未跟踪文件请先添加，冲突文件请先解决冲突。</p><div id="vcs-files"></div></div><div id="vcs-remote-fields" class="engineering-grid" hidden><label>远端（留空使用默认）<input id="vcs-remote" placeholder="origin" spellcheck="false"></label><label>分支（可选）<input id="vcs-branch" placeholder="main" spellcheck="false"></label></div><pre id="vcs-output" data-i18n-ignore hidden></pre><p id="vcs-feedback" role="status"></p></div><div class="build-dialog-actions"><button id="vcs-stop" type="button" hidden>停止</button><button id="vcs-cancel" type="button">取消</button><button id="vcs-execute" type="submit" class="primary">执行</button></div></form></dialog>
+  <dialog id="rag-manager-dialog" class="rag-manager-dialog" aria-labelledby="rag-manager-title">
+    <div class="rag-manager-heading"><div><h2 id="rag-manager-title">RAG 资料库</h2><p>独立管理多个资料库；使用时按项目勾选。</p></div><button id="rag-manager-close" type="button">关闭</button></div>
+    <div class="rag-manager-body">
+      <aside class="rag-manager-sidebar"><div class="rag-settings-heading"><strong>资料库列表</strong><button id="rag-library-new" type="button">新建资料库</button></div><div id="rag-library-list" class="rag-library-list" role="group" aria-label="资料库列表"></div></aside>
+      <section class="rag-library-settings"><p>支持文本、Markdown、代码和文本型 PDF；自动清理重复页眉页脚，按段落和长度分块并附带原文上下文。向量库保存在本机，可跨项目使用；扫描 PDF 需先 OCR。</p><label>资料目录<div class="rag-folder-row"><input id="rag-library-folder" readonly placeholder="尚未选择目录"><button id="rag-folder-choose" type="button">选择目录</button></div></label><label>资料库名称<input id="rag-library-name" autocomplete="off" placeholder="例如 AUTOSAR 文档"></label><label>Embedding 服务<select id="rag-provider"><option value="builtin">内置模型 · 离线</option><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option><option value="openai">OpenAI</option><option value="gemini">Gemini</option></select></label><label id="rag-endpoint-field">服务地址<input id="rag-endpoint" spellcheck="false" autocomplete="off"></label><label>Embedding 模型<div class="rag-model-row"><select id="rag-model-select"><option value="">手动输入模型 ID</option></select><input id="rag-model" spellcheck="false" autocomplete="off"><button id="rag-model-refresh" type="button">刷新模型</button></div></label><small id="rag-model-status" class="rag-model-status">选择服务后自动获取 Embedding 模型，也可手动输入。</small><label id="rag-api-key-field">API Key / Token<input id="rag-api-key" type="password" autocomplete="off"></label><section id="rag-progress" class="rag-progress" hidden aria-label="RAG 索引进度"><div class="rag-progress-heading"><strong id="rag-progress-phase" role="status"></strong><span id="rag-progress-percent"></span></div><progress id="rag-progress-bar" max="100" aria-label="文件处理进度"></progress><p id="rag-progress-files"></p><p id="rag-progress-chunks"></p><p id="rag-progress-model"></p><p id="rag-progress-timing"></p><p id="rag-progress-parts" hidden></p><p id="rag-progress-current"></p></section><div class="rag-settings-actions"><span id="rag-library-status">尚未导入资料库</span><button id="rag-library-delete" type="button" hidden>删除</button><button id="rag-library-graph" type="button" hidden>查看关系图</button><button id="rag-library-reindex" type="button" hidden>更新索引</button><button id="rag-library-save" type="button" class="primary">导入并建立索引</button></div></section>
+    </div>
+  </dialog>
+  <dialog id="rag-graph-dialog" class="rag-graph-dialog" aria-labelledby="rag-graph-title">
+    <header class="rag-graph-heading"><div><h2 id="rag-graph-title">RAG 资料关系图</h2><p id="rag-graph-library"></p></div><button id="rag-graph-close" type="button">关闭</button></header>
+    <div class="rag-graph-toolbar"><input id="rag-graph-search" type="search" placeholder="搜索文件或目录…" aria-label="搜索文件或目录"><span class="rag-graph-legend contains">目录归属</span><label class="rag-graph-legend reference"><input id="rag-graph-references" type="checkbox" checked>明确引用</label><label class="rag-graph-legend similar"><input id="rag-graph-similar" type="checkbox" checked>内容相似（非依赖）</label><select id="rag-graph-links" aria-label="连线显示方式"><option value="overview">简洁连线</option><option value="focus">仅选中关联</option><option value="all">全部连线</option></select><button id="rag-graph-zoom-in" type="button" aria-label="放大关系图">＋</button><button id="rag-graph-zoom-out" type="button" aria-label="缩小关系图">−</button><button id="rag-graph-fit" type="button">重置视图</button><button id="rag-graph-all" type="button">查看全图</button></div>
+    <div class="rag-graph-content"><div class="rag-graph-canvas"><svg id="rag-graph-svg" role="group" aria-label="资料关系图"></svg></div><aside id="rag-graph-details" class="rag-graph-details"></aside></div>
+    <footer class="rag-graph-footer"><span id="rag-graph-summary" role="status"></span><small id="rag-graph-limits"></small><small id="rag-graph-view-note"></small></footer>
+  </dialog>
+  <dialog id="rag-picker-dialog" class="rag-picker-dialog" aria-labelledby="rag-picker-title">
+    <div class="rag-settings-heading"><h2 id="rag-picker-title">选择 RAG 资料库</h2><button id="rag-picker-close" type="button">取消</button></div>
+    <p>可同时勾选多个资料库；应用后用于当前项目。全部不选则关闭 RAG。</p>
+    <div class="rag-settings-heading"><span id="rag-picker-count"></span><button id="rag-picker-clear" type="button">全部不选</button></div>
+    <div id="rag-picker-libraries" class="rag-project-libraries"></div>
+    <div class="rag-settings-actions"><button id="rag-picker-manage" type="button">管理资料库</button><button id="rag-picker-apply" type="button" class="primary">应用选择</button></div>
+  </dialog>
+  <dialog id="java-targets-dialog"><h2>选择定义位置</h2><div id="java-targets-list"></div><button id="java-targets-close" type="button">关闭</button></dialog>
+  <dialog id="java-source-dialog"><div class="java-source-heading"><h2 id="java-source-title"></h2><button id="java-source-close" type="button">关闭</button></div><p>依赖源码（只读）</p><pre id="java-source-content" data-i18n-ignore></pre></dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <div class="account-header"><h2 id="account-title">账号与激活</h2><button id="account-close" type="button" aria-label="关闭">×</button></div>
+    <div id="account-signed-out">
+      <p class="account-muted">登录账号，查看远程激活状态。</p>
+      <form id="account-email-form"><label for="account-email">邮箱地址</label><input id="account-email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com"><button id="account-email-submit" class="primary" type="submit">邮箱登录</button></form>
+      <div class="account-divider"><span>或使用第三方账号</span></div>
+      <div class="account-providers"><button type="button" data-account-provider="google"><b aria-hidden="true">G</b>Google</button><button type="button" data-account-provider="apple"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17 12c0-2 1-3 2-4-1-2-3-2-4-2-2 0-3 1-4 1S9 6 7 6C4 6 2 9 2 12c0 4 3 9 5 9 1 0 2-1 4-1s2 1 4 1c2 0 4-4 5-6-2-1-3-2-3-3ZM15 2c-2 0-4 2-4 4 2 0 4-2 4-4Z"/></svg>Apple ID</button><button type="button" data-account-provider="github"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</button></div>
+      <p class="account-muted account-browser-note">将在系统浏览器中安全登录，完成后自动返回客户端。</p>
+      <p id="account-unconfigured" class="account-note" hidden>登录服务尚未配置，请稍后再试</p>
+    </div>
+    <div id="account-pending" hidden><div class="account-progress" aria-hidden="true"></div><p id="account-phase" role="status"></p><p class="account-muted">请在浏览器中完成登录。</p><div class="account-actions"><button id="account-reopen" type="button">重新打开浏览器</button><button id="account-cancel" type="button">取消登录</button></div></div>
+    <div id="account-signed-in" hidden><div class="account-user"><strong id="account-name" data-i18n-ignore></strong><span id="account-user-email" data-i18n-ignore></span><small id="account-provider" data-i18n-ignore></small></div><dl class="account-license"><div><dt>激活状态</dt><dd id="account-activation"></dd></div><div id="account-plan-row" hidden><dt>授权方案</dt><dd id="account-plan" data-i18n-ignore></dd></div><div id="account-expiry-row" hidden><dt>到期时间</dt><dd id="account-expiry" data-i18n-ignore></dd></div></dl><div class="account-actions"><button id="account-refresh" type="button">刷新状态</button><button id="account-logout" type="button">退出登录</button></div></div>
+    <p id="account-message" class="account-error" role="alert" hidden></p><p id="account-warning" class="account-note" role="status" hidden></p>
+  </dialog>
+  <script src="locales/zh-CN.js"></script>
+  <script src="locales/zh-TW.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="locales/ja.js"></script>
+  <script src="i18n-core.js"></script>
+  <script src="i18n.js"></script>
+  <script src="logs.js"></script>
+  <script src="splitters.js"></script>
+  <script src="terminal-display.js"></script>
+  <script src="terminal.js"></script>
+  <script src="syntax-highlight.js"></script>
+  <script src="editor-gutter.js"></script>
+  <script src="design-model.js"></script>
+  <script src="design-renderer.js"></script>
+  <script src="design-editor.js"></script>
+  <script src="diff-preview.js"></script>
+  <script src="app.js"></script>
+  <iframe id="studio-editor" title="Code Editor" class="preparing" hidden></iframe>
+  <script src="language-editor.js"></script>
+  <script src="editor-adapter.js"></script>
+  <script src="language-services.js"></script>
+  <script src="code-navigation.js"></script>
+  <script src="composer-resize.js"></script>
+  <script src="chat-mode.js"></script>
+  <script src="runtime-settings.js"></script>
+  <script src="build.js"></script>
+  <script src="engineering.js"></script>
+  <script src="execution.js"></script>
+  <script src="design-ai.js"></script>
+  <script src="vcs-menu.js"></script>
+  <script src="rag-library.js"></script>
+  <script src="rag-graph-model.js"></script>
+  <script src="rag-graph.js"></script>
+  <script src="software-modes.js"></script>
+  <script src="project-config.js"></script>
+  <script src="autosar.js"></script>
+  <script src="protocol-simulator.js"></script>
+  <script src="mcp.js"></script>
+  <script src="account.js"></script>
+  <script src="extensions.js"></script>
+</body>
+</html>
